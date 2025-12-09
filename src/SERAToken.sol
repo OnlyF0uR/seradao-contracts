@@ -28,10 +28,7 @@ contract SERAToken is ERC20, ERC20Permit, ERC20Votes {
     bool public distributed;
 
     event TokensDistributed(
-        address indexed publicSale,
-        address indexed stakingVault,
-        address indexed treasury,
-        address teamVesting
+        address indexed publicSale, address indexed stakingVault, address indexed treasury, address teamVesting
     );
 
     error AlreadyDistributed();
@@ -45,14 +42,9 @@ contract SERAToken is ERC20, ERC20Permit, ERC20Votes {
     /// @notice Distribute tokens to all recipients. Can only be called once by deployer.
     /// @param publicSale Address to receive public sale tokens
     /// @param stakingVault Address of StakingVault contract
-    /// @param treasury Address of Treasury contract  
+    /// @param treasury Address of Treasury contract
     /// @param teamVesting Address of VestingWallet for team tokens
-    function distribute(
-        address publicSale,
-        address stakingVault,
-        address treasury,
-        address teamVesting
-    ) external {
+    function distribute(address publicSale, address stakingVault, address treasury, address teamVesting) external {
         if (msg.sender != deployer) revert OnlyDeployer();
         if (distributed) revert AlreadyDistributed();
         if (publicSale == address(0)) revert ZeroAddress();
@@ -72,17 +64,11 @@ contract SERAToken is ERC20, ERC20Permit, ERC20Votes {
 
     // ============ Required Overrides ============
 
-    function _update(
-        address from,
-        address to,
-        uint256 value
-    ) internal override(ERC20, ERC20Votes) {
+    function _update(address from, address to, uint256 value) internal override(ERC20, ERC20Votes) {
         super._update(from, to, value);
     }
 
-    function nonces(
-        address owner
-    ) public view override(ERC20Permit, Nonces) returns (uint256) {
+    function nonces(address owner) public view override(ERC20Permit, Nonces) returns (uint256) {
         return super.nonces(owner);
     }
 }

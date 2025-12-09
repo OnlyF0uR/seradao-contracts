@@ -58,12 +58,7 @@ contract Treasury is Ownable, ReentrancyGuard {
 
     // ============ Constructor ============
 
-    constructor(
-        address _seraToken,
-        address _swapRouter,
-        address _wrappedNative,
-        address _owner
-    ) Ownable(_owner) {
+    constructor(address _seraToken, address _swapRouter, address _wrappedNative, address _owner) Ownable(_owner) {
         require(_seraToken != address(0), "Invalid SERA token");
         require(_swapRouter != address(0), "Invalid swap router");
         require(_wrappedNative != address(0), "Invalid wrapped native");
@@ -87,11 +82,7 @@ contract Treasury is Ownable, ReentrancyGuard {
     /// @param agent The agent address
     /// @param token The token address (use NATIVE for native token)
     /// @param limit The funding limit (0 to remove access)
-    function setAgentTokenLimit(
-        address agent,
-        address token,
-        uint256 limit
-    ) external onlyOwner {
+    function setAgentTokenLimit(address agent, address token, uint256 limit) external onlyOwner {
         require(agent != address(0), "Invalid agent address");
         require(token != address(seraToken), "Cannot set limit for SERA");
 
@@ -103,11 +94,10 @@ contract Treasury is Ownable, ReentrancyGuard {
     /// @param agent The agent address
     /// @param tokens Array of token addresses (use NATIVE for native token)
     /// @param limits Array of corresponding limits
-    function setAgentTokenLimits(
-        address agent,
-        address[] calldata tokens,
-        uint256[] calldata limits
-    ) external onlyOwner {
+    function setAgentTokenLimits(address agent, address[] calldata tokens, uint256[] calldata limits)
+        external
+        onlyOwner
+    {
         require(agent != address(0), "Invalid agent address");
         require(tokens.length == limits.length, "Arrays length mismatch");
 
@@ -144,11 +134,7 @@ contract Treasury is Ownable, ReentrancyGuard {
     /// @param agent The agent to fund
     /// @param token The token to send
     /// @param amount Amount of tokens to send
-    function fundAgent(
-        address agent,
-        address token,
-        uint256 amount
-    ) external onlyOwner nonReentrant {
+    function fundAgent(address agent, address token, uint256 amount) external onlyOwner nonReentrant {
         require(token != address(0), "Use fundAgentNative for native");
         require(token != address(seraToken), "SERA is locked");
         require(amount > 0, "Amount must be > 0");
@@ -213,11 +199,7 @@ contract Treasury is Ownable, ReentrancyGuard {
     /// @param amount Amount of native token to use for buyback
     /// @param poolFee Uniswap V3 pool fee tier (100, 500, 3000, or 10000)
     /// @param minSeraOut Minimum SERA tokens expected (slippage protection)
-    function executeBuyback(
-        uint256 amount,
-        uint24 poolFee,
-        uint256 minSeraOut
-    ) external nonReentrant onlyOwner {
+    function executeBuyback(uint256 amount, uint24 poolFee, uint256 minSeraOut) external nonReentrant onlyOwner {
         require(address(stakingVault) != address(0), "Staking vault not set");
         require(amount > 0, "Amount must be > 0");
         require(address(this).balance >= amount, "Insufficient native balance");
@@ -236,12 +218,11 @@ contract Treasury is Ownable, ReentrancyGuard {
     /// @param amount Amount of token to use for buyback
     /// @param poolFee Uniswap V3 pool fee tier (100, 500, 3000, or 10000)
     /// @param minSeraOut Minimum SERA tokens expected (slippage protection)
-    function executeBuybackWithToken(
-        address token,
-        uint256 amount,
-        uint24 poolFee,
-        uint256 minSeraOut
-    ) external nonReentrant onlyOwner {
+    function executeBuybackWithToken(address token, uint256 amount, uint24 poolFee, uint256 minSeraOut)
+        external
+        nonReentrant
+        onlyOwner
+    {
         require(address(stakingVault) != address(0), "Staking vault not set");
         require(token != address(0), "Use executeBuyback for native");
         require(token != address(seraToken), "Cannot buyback with SERA");
@@ -258,16 +239,11 @@ contract Treasury is Ownable, ReentrancyGuard {
     }
 
     /// @notice Internal function to execute swap on Uniswap V3
-    function _executeSwap(
-        address tokenIn,
-        uint256 amountIn,
-        uint24 poolFee,
-        uint256 minAmountOut
-    ) internal returns (uint256 amountOut) {
-        require(
-            poolFee == 100 || poolFee == 500 || poolFee == 3000 || poolFee == 10000,
-            "Invalid fee tier"
-        );
+    function _executeSwap(address tokenIn, uint256 amountIn, uint24 poolFee, uint256 minAmountOut)
+        internal
+        returns (uint256 amountOut)
+    {
+        require(poolFee == 100 || poolFee == 500 || poolFee == 3000 || poolFee == 10000, "Invalid fee tier");
 
         IERC20(tokenIn).safeIncreaseAllowance(address(swapRouter), amountIn);
 

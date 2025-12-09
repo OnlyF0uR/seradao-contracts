@@ -40,11 +40,7 @@ contract StakingVault is ReentrancyGuard, Ownable {
     event RewardsClaimed(address indexed user, uint256 amount);
     event BuybackRewardsDeposited(uint256 amount);
     event TreasuryUpdated(address indexed newTreasury);
-    event EmissionStarted(
-        uint256 startTime,
-        uint256 endTime,
-        uint256 totalRewards
-    );
+    event EmissionStarted(uint256 startTime, uint256 endTime, uint256 totalRewards);
 
     constructor(address _seraToken, address _owner) Ownable(_owner) {
         seraToken = IERC20(_seraToken);
@@ -85,20 +81,14 @@ contract StakingVault is ReentrancyGuard, Ownable {
 
     /// @notice Calculates the earned rewards for an account
     function earned(address account) public view returns (uint256) {
-        return
-            (stakedBalance[account] *
-                (rewardPerToken() - userRewardPerTokenPaid[account])) /
-            1e18 +
-            rewards[account];
+        return (stakedBalance[account] * (rewardPerToken() - userRewardPerTokenPaid[account])) / 1e18 + rewards[account];
     }
 
     // ============ User Functions ============
 
     /// @notice Stake SERA tokens
     /// @param amount Amount of SERA to stake
-    function stake(
-        uint256 amount
-    ) external nonReentrant updateReward(msg.sender) {
+    function stake(uint256 amount) external nonReentrant updateReward(msg.sender) {
         require(amount > 0, "Cannot stake 0");
 
         totalStaked += amount;
@@ -111,14 +101,9 @@ contract StakingVault is ReentrancyGuard, Ownable {
 
     /// @notice Withdraw staked SERA tokens
     /// @param amount Amount of SERA to withdraw
-    function withdraw(
-        uint256 amount
-    ) external nonReentrant updateReward(msg.sender) {
+    function withdraw(uint256 amount) external nonReentrant updateReward(msg.sender) {
         require(amount > 0, "Cannot withdraw 0");
-        require(
-            stakedBalance[msg.sender] >= amount,
-            "Insufficient staked balance"
-        );
+        require(stakedBalance[msg.sender] >= amount, "Insufficient staked balance");
 
         totalStaked -= amount;
         stakedBalance[msg.sender] -= amount;
@@ -161,9 +146,7 @@ contract StakingVault is ReentrancyGuard, Ownable {
     /// @notice Deposit buyback rewards from arbitrage profits
     /// @dev Only callable by the treasury contract
     /// @param amount Amount of SERA tokens to distribute as rewards
-    function depositBuybackRewards(
-        uint256 amount
-    ) external updateReward(address(0)) {
+    function depositBuybackRewards(uint256 amount) external updateReward(address(0)) {
         require(msg.sender == treasury, "Only treasury");
         require(amount > 0, "Cannot deposit 0");
 
@@ -191,10 +174,7 @@ contract StakingVault is ReentrancyGuard, Ownable {
     /// @notice Start the linear emission schedule by transferring tokens from caller
     /// @param totalRewards Total SERA tokens to emit over the duration
     /// @param duration Duration in seconds for the emission
-    function startEmission(
-        uint256 totalRewards,
-        uint256 duration
-    ) external onlyOwner updateReward(address(0)) {
+    function startEmission(uint256 totalRewards, uint256 duration) external onlyOwner updateReward(address(0)) {
         require(emissionStart == 0, "Emission already started");
         require(totalRewards > 0, "No rewards to emit");
         require(duration > 0, "Duration must be > 0");
@@ -209,10 +189,11 @@ contract StakingVault is ReentrancyGuard, Ownable {
     /// @dev Use this when tokens were minted directly to the vault (e.g., during deployment)
     /// @param totalRewards Total SERA tokens to emit over the duration (must be <= balance)
     /// @param duration Duration in seconds for the emission
-    function startEmissionFromBalance(
-        uint256 totalRewards,
-        uint256 duration
-    ) external onlyOwner updateReward(address(0)) {
+    function startEmissionFromBalance(uint256 totalRewards, uint256 duration)
+        external
+        onlyOwner
+        updateReward(address(0))
+    {
         require(emissionStart == 0, "Emission already started");
         require(totalRewards > 0, "No rewards to emit");
         require(duration > 0, "Duration must be > 0");

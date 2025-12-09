@@ -38,10 +38,8 @@ contract SERATokenTest is Test {
         assertEq(token.TEAM_ALLOCATION(), 150_000 * 1e18);
 
         // Verify allocations sum to total
-        uint256 totalAllocations = token.PUBLIC_SALE_ALLOCATION() +
-            token.STAKING_ALLOCATION() +
-            token.TREASURY_ALLOCATION() +
-            token.TEAM_ALLOCATION();
+        uint256 totalAllocations = token.PUBLIC_SALE_ALLOCATION() + token.STAKING_ALLOCATION()
+            + token.TREASURY_ALLOCATION() + token.TEAM_ALLOCATION();
         assertEq(totalAllocations, token.TOTAL_SUPPLY());
     }
 

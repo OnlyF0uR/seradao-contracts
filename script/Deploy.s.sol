@@ -45,11 +45,8 @@ contract DeploySera is Script {
         console.log("Treasury:", address(treasury));
 
         // 4. Deploy VestingWallet for team (1yr cliff + 4yr vest)
-        VestingWallet teamVesting = new VestingWallet(
-            teamBeneficiary,
-            uint64(block.timestamp + TEAM_CLIFF),
-            TEAM_VESTING_DURATION
-        );
+        VestingWallet teamVesting =
+            new VestingWallet(teamBeneficiary, uint64(block.timestamp + TEAM_CLIFF), TEAM_VESTING_DURATION);
         console.log("TeamVesting:", address(teamVesting));
 
         // 5. Distribute tokens to all recipients
